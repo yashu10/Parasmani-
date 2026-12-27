@@ -11,7 +11,7 @@ const credits = require('./src/credits.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
 // Search engines stay blocked until SITE_LIVE=1 (same as the current preview site).
 const SITE_LIVE = process.env.SITE_LIVE === '1';
 
