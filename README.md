@@ -44,3 +44,6 @@ See `.env.example`. None are required to run the site.
 - Many photos are licensed stock/Wikimedia pictures of the sector, not your own sites. See `/credits`. Replace with your own where you can.
 - Set `SITE_URL`, `SITE_LIVE=1` (lets search engines in) and `TRUST_PROXY=1` behind a proxy.
 - Keep `data/rfq/` on storage that survives restarts.
+
+## Vercel
+`vercel.json` makes sure the page templates ship with the function; `public/` is served from Vercel's CDN. Set the environment variables from `.env.example` in the project settings (at least `SMTP_*`, `SITE_URL`, `SITE_LIVE`). Vercel's disk is read-only, so the **email is the only record of a quote request there**: without `SMTP_*` the form returns an error instead of pretending it worked. A host with a normal disk (Render, Railway, Hostinger Node) also keeps `data/rfq/`.

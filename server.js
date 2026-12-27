@@ -1,6 +1,7 @@
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const crypto = require('node:crypto');
+const os = require('node:os');
 const express = require('express');
 const compression = require('compression');
 const multer = require('multer');
@@ -17,7 +18,7 @@ const SITE_LIVE = process.env.SITE_LIVE === '1';
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
-if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+if (process.env.TRUST_PROXY || process.env.VERCEL) app.set('trust proxy', Number(process.env.TRUST_PROXY || 1));
 
 app.use(compression());
 app.use((req, res, next) => {
@@ -102,7 +103,9 @@ if (process.env.SMTP_HOST) {
 // Every enquiry is saved to data/rfq first, so none is lost if email fails.
 async function saveEnquiry(form, files) {
   const id = `${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(3).toString('hex')}`;
-  const dir = path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'rfq', id);
+  // On Vercel the project folder is read-only; /tmp lasts only briefly, so there the email is the real record.
+  const root = process.env.DATA_DIR || (process.env.VERCEL ? os.tmpdir() : path.join(__dirname, 'data'));
+  const dir = path.join(root, 'rfq', id);
   await fs.mkdir(dir, { recursive: true });
   const saved = [];
   for (const [i, file] of files.entries()) {
@@ -130,7 +133,14 @@ app.post('/contact', rateLimit, (req, res, next) => {
       }
 
       const files = req.files || [];
-      const id = await saveEnquiry(form, files);
+      // On Vercel nothing written to disk survives, so without email the request would be silently lost.
+      if (process.env.VERCEL && !app.get('mailer')) return reply(req, res, 503, `The online form is temporarily unavailable. Please call ${site.company.phone} or email ${site.company.email}.`);
+      let id = 'unsaved';
+      try { id = await saveEnquiry(form, files); } catch (error) {
+        // Saving can fail on a read-only host. That is only acceptable when the email below will carry the request.
+        if (!app.get('mailer')) throw error;
+        console.error('Could not save the enquiry to disk:', error.message);
+      }
       accepted.set(req.ip, [...recent(accepted, req.ip, Date.now()), Date.now()]);
       // The enquiry is already saved, so an email failure never loses it; it is logged for the owner.
       const mailer = app.get('mailer');
