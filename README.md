@@ -47,3 +47,10 @@ See `.env.example`. None are required to run the site.
 
 ## Vercel
 `vercel.json` makes sure the page templates ship with the function; `public/` is served from Vercel's CDN. Set the environment variables from `.env.example` in the project settings (at least `SMTP_*`, `SITE_URL`, `SITE_LIVE`). Vercel's disk is read-only, so the **email is the only record of a quote request there**: without `SMTP_*` the form returns an error instead of pretending it worked. A host with a normal disk (Render, Railway, Hostinger Node) also keeps `data/rfq/`.
+
+## SEO, AEO and GEO
+- `src/seo.js` builds the structured data (Organization/LocalBusiness, WebSite, WebPage, BreadcrumbList, FAQPage), `robots.txt`, `sitemap.xml`, `/llms.txt` and `/llms-full.txt`.
+- Questions and answers live in `faqs` in `src/site.js`. They are shown on the page and published as FAQPage data, so keep them true; a test checks they match.
+- Address, industries and phone are in `src/site.js` (`company`, `industries`) and flow into the structured data and `llms.txt`.
+- Share images (1200x630) are in `public/images/og/`, one per page.
+- Search engines and AI crawlers are blocked until `SITE_LIVE=1`. Set `SITE_URL` to the final domain at the same time.

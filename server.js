@@ -8,6 +8,7 @@ const multer = require('multer');
 const nodemailer = require('nodemailer');
 const site = require('./src/site');
 const credits = require('./src/credits.json');
+const seo = require('./src/seo');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,24 +35,26 @@ app.use(express.static(path.join(__dirname, 'public'), {
 Object.assign(app.locals, site, { siteUrl: SITE_URL, siteLive: SITE_LIVE });
 
 const pages = {
-  '/': ['home', 'Parasmani Engineering — Engineering Steel. Building Possibility.', 'Engineering, detailing, CNC production, welding, surface treatment and inspection under one roof and one plan — Parasmani Engineering, Viramgam, Gujarat.'],
+  '/': ['home', 'Heavy Steel Fabrication in Gujarat | Parasmani Engineering', 'Engineering, detailing, CNC production, welding, surface treatment and inspection under one roof and one plan — Parasmani Engineering, Viramgam, Gujarat.'],
   '/about': ['about', 'About — Values, Vision & Leadership | PEPL', 'Parasmani Engineering is a fabrication engineering organisation built on four values: integrity, ownership, excellence and care. Vision, mission, purpose and leadership.'],
-  '/capabilities': ['capabilities', 'Capabilities — Heavy Steel Fabrication, Design & Engineering | PEPL', 'Heavy structural steel, complex fabricated assemblies, shop and fabrication drawings, CNC data and a nine-stage controlled process from drawing to delivery.'],
-  '/industries': ['industries', 'Industries — Power, Steel, Railways, Oil & Gas and more | PEPL', 'Fabricated steel for power & energy, steel & metals, infrastructure, cement, railways, EPC, defence, heavy engineering, oil & gas, solar and food processing.'],
+  '/capabilities': ['capabilities', 'Capabilities — Heavy Steel Fabrication & Design | PEPL', 'Heavy structural steel, complex fabricated assemblies, shop and fabrication drawings, CNC data and a nine-stage controlled process from drawing to delivery.'],
+  '/industries': ['industries', 'Industries — Power, Steel, Railways, Oil & Gas | PEPL', 'Fabricated steel for power & energy, steel & metals, infrastructure, cement, railways, EPC, defence, heavy engineering, oil & gas, solar and food processing.'],
   '/projects': ['projects', 'Projects — Structural Steel Packages | PEPL', 'Selected structural steel fabrication projects across power, infrastructure, steel, EPC and heavy engineering — engineering, fabrication, inspection, dispatch and site.'],
   '/facility': ['facility', 'Facility — Plant & Machinery | PEPL', '55,000 m² plant area, 5,700 m² covered, 1,800 MT a month and 30 MT cranes. CNC plasma cutting, drilling, SAW line, beam straightening and shot blasting.'],
   '/quality': ['quality', 'Quality — Certifications, Inspection & Downloads | PEPL', 'Welder qualifications, NDT, hold points and dispatch documentation controlled by procedure. Third-party and client inspection accommodated at any stage.'],
   '/technology': ['technology', 'Technology — One Data Chain from Model to Machine | PEPL', '3D modelling, CAD/CAM and CNC data flow directly into production, with digital planning, monitoring, quality traceability and documentation.'],
   '/rdso-approval': ['rdso', 'RDSO Approval — Vendor Documentation (Under Process) | PEPL', 'Parasmani Engineering\'s RDSO vendor approval for Indian Railways is under process. View the fabrication profile and the supporting documents on record.'],
   '/contact': ['contact', 'Contact & Request for Quote | PEPL', 'Share your project requirements, drawings or BOQ with Parasmani Engineering. Works: Village Vani, Taluka Viramgam, Dist. Ahmedabad, Gujarat 382150. +91 98797 95382.'],
-  '/privacy': ['legal-privacy', 'Privacy Policy | PEPL', 'Privacy Policy for the Parasmani Engineering Pvt. Ltd. website.'],
-  '/terms': ['legal-terms', 'Terms of Use | PEPL', 'Terms of Use for the Parasmani Engineering Pvt. Ltd. website.'],
-  '/credits': ['credits', 'Photo Credits | PEPL', 'Sources and licences for photographs used on this website.'],
+  '/privacy': ['legal-privacy', 'Privacy Policy | PEPL', 'How Parasmani Engineering Pvt. Ltd. collects, uses and protects the information you share through this website, including quote requests and uploaded drawings.'],
+  '/terms': ['legal-terms', 'Terms of Use | PEPL', 'Terms for using the Parasmani Engineering Pvt. Ltd. website, including the information, documents and quote request form published on it.'],
+  '/credits': ['credits', 'Photo Credits | PEPL', 'Sources, authors and licences for the photographs used on the Parasmani Engineering Pvt. Ltd. website.'],
 };
 
 function render(res, route, extra = {}) {
   const [view, title, description] = pages[route];
-  res.render(`pages/${view}`, { route, title, description, credits, ...extra });
+  const noindex = Boolean(extra.noindex);
+  const jsonLd = noindex ? null : seo.jsonLd({ route, title, description, siteUrl: SITE_URL });
+  res.render(`pages/${view}`, { route, title, description, credits, noindex, jsonLd, ogImage: seo.ogImage(route, SITE_URL), ...extra });
 }
 
 app.get(Object.keys(pages), (req, res) => {
@@ -75,7 +78,7 @@ const REQUIRED = ['name', 'company', 'email', 'mobile', 'scope'];
 // The page script asks for JSON; without JavaScript a plain page is returned.
 function reply(req, res, status, message, fields) {
   if (req.accepts(['html', 'json']) === 'json') return res.status(status).json({ ok: status === 200, message, fields });
-  res.status(status).render('pages/message', { route: '/contact', title: 'Request for Quote | PEPL', description: message, message, fields: fields || {} });
+  res.status(status).render('pages/message', { route: '/contact', title: 'Request for Quote | PEPL', description: message, message, fields: fields || {}, noindex: true, jsonLd: null, ogImage: seo.ogImage('/contact', SITE_URL) });
 }
 
 // Small in-memory limits per visitor: 5 accepted requests and 25 attempts (typos included) per 15 minutes.
@@ -165,16 +168,13 @@ app.post('/contact', rateLimit, (req, res, next) => {
   });
 });
 
-app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(SITE_LIVE ? `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
-});
-app.get('/sitemap.xml', (req, res) => {
-  const urls = Object.keys(pages).map((p) => `<url><loc>${SITE_URL}${p}</loc></url>`).join('');
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
-});
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(seo.robots(SITE_LIVE, SITE_URL)));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(seo.sitemap(SITE_URL)));
+app.get('/llms.txt', (req, res) => res.type('text/plain; charset=utf-8').send(seo.llms(SITE_URL, false)));
+app.get('/llms-full.txt', (req, res) => res.type('text/plain; charset=utf-8').send(seo.llms(SITE_URL, true)));
 
 app.use((req, res) => {
-  res.status(404).render('pages/404', { route: req.path, title: 'Page not found', description: 'Page not found' });
+  res.status(404).render('pages/404', { route: req.path, title: 'Page not found | PEPL', description: 'This page could not be found.', noindex: true, jsonLd: null, ogImage: seo.ogImage('/', SITE_URL) });
 });
 app.use((error, req, res, next) => {
   console.error(error);

@@ -92,3 +92,45 @@ test('typos do not use up the limit; the sixth accepted request is blocked', asy
   for (let i = 0; i < 5; i++) results.push((await post(good)).status); // two were accepted earlier
   assert.deepEqual(results, [200, 200, 200, 429, 429]);
 });
+
+test('SEO: titles, descriptions, canonical, share image and structured data on every indexed page', async () => {
+  const seo = require('../src/seo');
+  const site = require('../src/site');
+  for (const route of seo.INDEXED) {
+    const html = await (await fetch(base + route)).text();
+    const title = html.match(/<title>(.*?)<\/title>/)[1];
+    const desc = html.match(/name="description" content="(.*?)"/)[1];
+    assert.ok(title.length <= 65, `${route} title is ${title.length} characters`);
+    assert.ok(desc.length >= 100 && desc.length <= 175, `${route} description is ${desc.length} characters`);
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, `${route} needs exactly one h1`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="[^"]+${route === '/' ? '/' : route}">`), route);
+    const og = html.match(/property="og:image" content="([^"]+)"/)[1];
+    assert.equal((await fetch(base + new URL(og).pathname)).status, 200, `${route} share image`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1].replace(/\\u003c/g, '<'));
+    const types = ld['@graph'].map((n) => [].concat(n['@type']).join('/'));
+    assert.ok(types.includes('Organization/LocalBusiness') && types.includes('WebSite'), `${route} ${types}`);
+    if (route !== '/') assert.ok(types.includes('BreadcrumbList'), route);
+    // Every FAQ answer in the data must also be visible on the page (Google requires this).
+    for (const [q, a] of site.faqs[route] || []) {
+      assert.ok(html.includes(q.replace(/&/g, '&amp;')), `${route} FAQ question not visible: ${q}`);
+      assert.ok(types.includes('FAQPage'), `${route} FAQPage data`);
+    }
+  }
+});
+
+test('SEO: robots, sitemap and llms.txt', async () => {
+  const seo = require('../src/seo');
+  assert.equal(seo.robots(false, 'https://x.test'), 'User-agent: *\nDisallow: /\n');
+  const live = seo.robots(true, 'https://x.test');
+  for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) assert.ok(live.includes(`User-agent: ${bot}`), bot);
+  assert.ok(live.includes('Sitemap: https://x.test/sitemap.xml'));
+  const sm = await (await fetch(base + '/sitemap.xml')).text();
+  assert.ok(sm.includes('/capabilities') && !sm.includes('/privacy') && !sm.includes('/credits'));
+  const llms = await (await fetch(base + '/llms.txt')).text();
+  assert.ok(llms.startsWith('# Parasmani Engineering Pvt. Ltd.') && llms.includes('1,800 MT') && llms.includes('Vani'));
+  const full = await (await fetch(base + '/llms-full.txt')).text();
+  assert.ok(full.includes('How can I request a quote?'));
+  const nf = await fetch(base + '/nope');
+  assert.equal(nf.status, 404);
+  assert.match(await nf.text(), /noindex/);
+});
