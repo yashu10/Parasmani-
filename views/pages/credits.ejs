@@ -1,0 +1,7 @@
+<%- include('../partials/top') %>
+<main id="main"><section style="padding:clamp(56px,9vw,120px) var(--px);max-width:900px">
+<h1 class="h2" style="margin:0 0 24px">PHOTO <span class="hl">CREDITS</span></h1>
+<p>Machine photos are from Parasmani Engineering. The photos below are from Wikimedia Commons, resized for the web. Other photos are representative stock photographs. The Home page header, the pre-engineered building, pipe rack and mezzanine pictures are illustrative images created with AI.</p>
+<ul><% credits.forEach((c) => { %><li style="margin-bottom:8px;overflow-wrap:anywhere"><a href="<%= c.source %>" target="_blank" rel="noopener"><%= c.title %></a> — <%= c.by || 'Unknown' %> — <%= c.license %></li><% }) %></ul>
+</section></main>
+<%- include('../partials/bottom') %>

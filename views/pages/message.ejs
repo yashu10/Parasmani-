@@ -1,0 +1,7 @@
+<%- include('../partials/top') %>
+<main id="main"><section style="padding:clamp(56px,9vw,150px) var(--px);min-height:50vh">
+<h1 class="h2" style="margin:0 0 24px"><%= message %></h1>
+<% Object.values(fields).forEach((f) => { %><p style="color:var(--acc)"><%= f %></p><% }) %>
+<a class="btn btn-sm btn-out lift" href="/contact">BACK TO CONTACT</a>
+</section></main>
+<%- include('../partials/bottom') %>
