@@ -3,11 +3,11 @@ const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-// Logo splash: held for at least 0.9 s after the page starts, then fades out. Clicking an internal link brings it back at once,
+// Logo splash: held for at least 1.3 s after the page starts, then fades out. Clicking an internal link brings it back at once,
 // so the logo animation also covers the wait for the next page.
 const splash = $('#splash');
 if (splash) {
-  const MIN = 900;
+  const MIN = 1300;
   const hide = () => splash.classList.add('out');
   const done = () => { const wait = MIN - performance.now(); wait > 0 ? setTimeout(hide, wait) : hide(); };
   document.readyState === 'complete' ? done() : addEventListener('load', done);

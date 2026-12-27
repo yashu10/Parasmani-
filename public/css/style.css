@@ -45,20 +45,29 @@ button[data-doc]{min-height:44px}
 .hero-video-btn{width:44px;height:44px;flex:none;border:2px solid #fff;background:rgba(0,0,0,.62);color:#fff;font-size:12px;letter-spacing:-1px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .hero-video-btn:hover{background:#00508E}
 
-/* Logo splash: plays on every page load and covers the gap while the next page loads */
+/* Logo splash: the round emblem spins in with a ring, the name unrolls from behind it, then a light sweeps across.
+   Plays on every page load and covers the wait while the next page loads. */
 .splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
-html:not(.splash-js) .splash{animation:splash-failsafe 0s 4s forwards}   /* only if the script never starts */
 .splash.out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
 .splash:not(.out){transition:opacity .22s ease}
+html:not(.splash-js) .splash{animation:splash-failsafe 0s 4s forwards}   /* only if the script never starts */
 html:not(.js) .splash{display:none}
-.splash-mark{display:flex;flex-direction:column;align-items:center;gap:22px;width:clamp(190px,34vw,360px)}
-.splash-logo{width:100%;height:auto}
-.splash:not(.out) .splash-logo{animation:splash-logo .85s var(--ease) both}
-.splash.out .splash-logo{animation:none}
-.splash-bar{display:block;width:100%;height:3px;background:var(--hl);transform:scaleX(0);transform-origin:left}
-.splash:not(.out) .splash-bar{animation:splash-bar 1s var(--ease) .1s both}
-@keyframes splash-logo{0%{opacity:0;transform:scale(.9);clip-path:inset(0 100% 0 0)}60%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
-@keyframes splash-bar{to{transform:scaleX(1)}}
+.splash-mark{position:relative;width:clamp(220px,40vw,420px);aspect-ratio:1737/427}
+.splash-mark img{position:absolute;inset:0;width:100%;height:100%}
+.splash-emblem{clip-path:inset(0 74.6% 0 0);transform-origin:12.3% 50%}
+.splash-word{clip-path:inset(0 0 0 25.4%)}
+.splash-ring{position:absolute;left:0;top:0;height:100%;aspect-ratio:1;border:2px solid var(--hl);border-radius:50%;opacity:0}
+.splash-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%) 160% 0/250% 100% no-repeat;-webkit-mask:url(/images/logo.png) center/100% 100% no-repeat;mask:url(/images/logo.png) center/100% 100% no-repeat;mix-blend-mode:soft-light}
+:root[data-theme=dark] .splash-shine{mix-blend-mode:normal;background-image:linear-gradient(105deg,transparent 42%,rgba(0,80,142,.9) 50%,transparent 58%)}
+.splash:not(.out) .splash-emblem{animation:splash-emblem .85s cubic-bezier(.2,.9,.25,1.12) both}
+.splash:not(.out) .splash-word{animation:splash-word .75s var(--ease) .35s both}
+.splash:not(.out) .splash-ring{animation:splash-ring .9s ease-out .05s both}
+.splash:not(.out) .splash-shine{animation:splash-shine .8s ease-in-out .95s both}
+.splash.out .splash-mark *{animation:none}
+@keyframes splash-emblem{0%{opacity:0;transform:scale(.4) rotate(-200deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes splash-word{0%{opacity:0;transform:translateX(-14%);clip-path:inset(0 100% 0 25.4%)}25%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 0 0 25.4%)}}
+@keyframes splash-ring{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes splash-shine{from{background-position:160% 0}to{background-position:-60% 0}}
 @keyframes splash-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
-@media (prefers-reduced-motion:reduce){.splash:not(.out) .splash-logo{animation:splash-fade .5s ease both}.splash:not(.out) .splash-bar{animation:none;transform:scaleX(1);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.splash:not(.out) .splash-emblem,.splash:not(.out) .splash-word{animation:splash-fade .5s ease both}.splash:not(.out) .splash-ring,.splash:not(.out) .splash-shine{animation:none}}
 @keyframes splash-fade{from{opacity:0}to{opacity:1}}
