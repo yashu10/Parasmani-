@@ -5,7 +5,7 @@ const company = {
   email: 'info@parasmaniengineering.com',
   // Add the plant film here (e.g. '/video/plant-film.mp4').
   plantFilm: '',
-  address: { street: 'Village Vani, Taluka Viramgam, Dist. Ahmedabad', locality: 'Vani, Viramgam', region: 'Gujarat', postalCode: '382150', country: 'IN' },
+  address: { line: 'Village Vani, Taluka Viramgam, Dist. Ahmedabad, Gujarat 382150, India', street: 'Village Vani, Taluka Viramgam', locality: 'Viramgam, Ahmedabad', region: 'Gujarat', postalCode: '382150', country: 'IN' },
 };
 
 const industries = ['Power & Energy', 'Steel & Metals', 'Infrastructure', 'Cement', 'Industrial Manufacturing', 'Railways', 'EPC Projects', 'Defence & Strategic', 'Heavy Engineering', 'Oil & Gas', 'Solar', 'Food Processing'];

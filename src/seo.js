@@ -79,7 +79,7 @@ function llms(base, full) {
     `# ${c.name}`, '',
     `> Heavy structural steel fabrication, engineering and detailing, CNC production, welding, surface treatment and inspection under one roof, at Vani, Viramgam, Ahmedabad, Gujarat, India.`, '',
     '## Key facts',
-    `- Works and registered office: ${a.street}, ${a.locality}, ${a.region} ${a.postalCode}, India`,
+    `- Works and registered office: ${a.line}`,
     `- Phone: ${c.phone}`, `- Email: ${c.email}`,
     '- Plant: 55,000 m² total area, 5,700 m² covered, cranes up to 30 MT',
     '- Capacity: 1,800 MT a month (1,000 MT heavy structures, plate 20 to 120 mm; 800 MT pre-engineered buildings, plate 4 to 20 mm); maximum single job weight 40 MT',
