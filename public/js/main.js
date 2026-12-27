@@ -3,6 +3,31 @@ const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
+// Logo splash: held for at least 0.9 s after the page starts, then fades out. Clicking an internal link brings it back at once,
+// so the logo animation also covers the wait for the next page.
+const splash = $('#splash');
+if (splash) {
+  const MIN = 900;
+  const hide = () => splash.classList.add('out');
+  const done = () => { const wait = MIN - performance.now(); wait > 0 ? setTimeout(hide, wait) : hide(); };
+  document.readyState === 'complete' ? done() : addEventListener('load', done);
+  setTimeout(hide, 6000);
+  if (document.readyState === 'complete' && performance.now() > MIN) hide();   // already late: hide before the failsafe is released
+  root.classList.add('splash-js');
+  addEventListener('pageshow', (e) => { if (e.persisted) hide(); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return;
+    if (/\.[a-z0-9]{2,5}$/i.test(u.pathname)) return;            // files such as PDFs open on their own
+    if (u.pathname === location.pathname && u.search === location.search) return;   // same page or an anchor
+    splash.classList.remove('out');
+    setTimeout(hide, 8000);                                        // navigation was cancelled
+  });
+}
+
 // ---------- Theme ----------
 const themeButtons = $$('[aria-label="Toggle light and dark theme"]');
 function showTheme() {
