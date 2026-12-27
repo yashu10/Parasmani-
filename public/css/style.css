@@ -101,3 +101,12 @@ html:not(.js) .splash{display:none}
 .f-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:14px var(--px);border-top:2px solid var(--acc);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mute)}
 .f-top{display:inline-block;padding:10px 0;color:var(--mute)}
 .f-top:hover{color:var(--acc)}
+
+/* Home hero: let the video show. The wash is strongest only right behind the headline text. */
+.hero-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.9) 0%,rgba(var(--bg-rgb),.74) 26%,rgba(var(--bg-rgb),.12) 52%,rgba(var(--bg-rgb),0) 70%,rgba(var(--bg-rgb),0) 100%)}
+.hero-video.on{filter:saturate(1.12) contrast(1.06)}
+@media (max-width:700px){
+  .hero-shade{background:linear-gradient(180deg,rgba(var(--bg-rgb),.9) 0%,rgba(var(--bg-rgb),.84) 54%,rgba(var(--bg-rgb),.12) 80%,rgba(var(--bg-rgb),0) 100%)}
+  .hero-copy{padding-bottom:clamp(150px,34vh,300px)!important;justify-content:flex-start!important}
+  [data-anim=screen]>div[style*="min-height:min(88vh"]{min-height:max(88vh,640px)}
+}
