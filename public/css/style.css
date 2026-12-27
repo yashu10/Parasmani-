@@ -44,4 +44,3 @@ button[data-doc]{min-height:44px}
 .hero-video-label:empty{display:none}
 .hero-video-btn{width:44px;height:44px;flex:none;border:2px solid #fff;background:rgba(0,0,0,.62);color:#fff;font-size:12px;letter-spacing:-1px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .hero-video-btn:hover{background:#00508E}
-@media (prefers-reduced-motion:reduce){.hero-video{display:none}}

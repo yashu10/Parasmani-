@@ -124,9 +124,9 @@ if (root.classList.contains('motion')) {
 }
 
 // ---------- Home header video ----------
-// Starts only when the visitor allows motion and is not on a data saver; the still photo stays underneath.
+// Plays unless the visitor is on a data saver; the still photo stays underneath. The motion is a slow zoom and cross-fade, and there is a pause button.
 const heroVideo = $('[data-hero-video]');
-if (heroVideo && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+if (heroVideo && !navigator.connection?.saveData) {
   const ui = $('.hero-video-ui');
   const label = $('[data-hero-label]');
   const toggle = $('[data-hero-toggle]');

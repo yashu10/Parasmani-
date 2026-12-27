@@ -37,7 +37,7 @@ See `.env.example`. None are required to run the site.
 - Clients, directors, certifications, downloads, plant film: `src/site.js` (restart the server after editing)
 - Photos: `public/images` (a photo kept under the same name replaces the old one; bump the `?v=` number on its links so browsers reload it)
 - Documents: `public/documents`
-- Home header video: `public/video/services.mp4` (27 s loop, 1280x720, about 4 MB). It starts only if the visitor allows motion and has no data saver, and has a pause button. To change the labels shown over it, edit `SERVICES` in `public/js/main.js`.
+- Home header video: `public/video/services.mp4` (27 s loop, 1280x720, about 4 MB). It plays unless the visitor has a data saver on, and has a pause button. To change the labels shown over it, edit `SERVICES` in `public/js/main.js`.
 
 ## Before going live
 - Several RDSO PDFs show bank account, PAN, home address and price details. Redact them first.
